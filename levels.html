@@ -5,67 +5,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>เลือกงาน - Supatcha's Chinese Kitchen</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;
- background:#fff3e5;color:#633c32;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff3e5;
+ color:#633c32;
 }
 header{
- background:#b83d35;color:white;
- text-align:center;padding:20px;
- font-size:21px;font-weight:bold;
+ background:#b83d35;
+ color:white;
+ text-align:center;
+ padding:20px;
+ font-size:21px;
+ font-weight:bold;
 }
-.container{max-width:430px;margin:auto;padding:22px 18px}
+.container{
+ max-width:430px;
+ margin:auto;
+ padding:22px 18px;
+}
 h2{text-align:center;color:#b83d35}
-.subtitle{text-align:center;color:#98766b;font-size:14px;margin-bottom:25px}
+.subtitle{
+ text-align:center;
+ color:#98766b;
+ font-size:14px;
+ margin-bottom:25px;
+}
 .level{
- background:white;padding:18px;margin:15px 0;
- border-radius:18px;box-shadow:0 4px 10px #00000010;
- display:flex;align-items:center;gap:14px;
+ background:white;
+ padding:18px;
+ margin:15px 0;
+ border-radius:18px;
+ box-shadow:0 4px 10px #00000010;
+ display:flex;
+ align-items:center;
+ gap:14px;
 }
 .emoji{font-size:35px}
 .info{flex:1}
 .info h3{margin:0 0 7px;font-size:16px}
-.info p{margin:0;color:#98766b;font-size:12px;line-height:1.5}
+.info p{
+ margin:0;
+ color:#98766b;
+ font-size:12px;
+ line-height:1.5;
+}
 .play{
- background:#b83d35;color:white;text-decoration:none;
- padding:10px 13px;border-radius:12px;font-size:13px;
+ background:#b83d35;
+ color:white;
+ text-decoration:none;
+ padding:10px 13px;
+ border-radius:12px;
+ font-size:13px;
 }
 .locked{opacity:.5}
-.status{font-size:12px;color:#299447;margin-top:7px}
+.status{
+ font-size:12px;
+ color:#299447;
+ margin-top:7px;
+}
 .back{
- display:block;text-align:center;color:#b83d35;
- margin-top:25px;text-decoration:none;
+ display:block;
+ text-align:center;
+ color:#b83d35;
+ margin-top:25px;
+ text-decoration:none;
 }
 </style>
 </head>
+
 <body>
 
 <header>🏮 Supatcha's Chinese Kitchen</header>
 
 <div class="container">
+
 <h2>📋 เลือกงานของคุณ</h2>
 <p class="subtitle">ผ่านแต่ละด่านเพื่อปลดล็อกงานใหม่!</p>
+
 <div id="levels"></div>
+
 <a href="index.html" class="back">← กลับหน้าร้าน</a>
+
 </div>
 
 <script>
+
+// ด่านที่เหลืออยู่
 const stages=[
- {name:"ด่าน 1 รับออเดอร์อาหาร",desc:"อ่านภาษาจีน เลือกอาหารและจำนวนให้ถูกต้อง",emoji:"🥟",url:"order.html"},
- {name:"ด่าน 2 รับออเดอร์หลายรายการ",desc:"รับคำสั่งซื้ออาหารหลายชนิด",emoji:"🍜",url:"order2.html"},
- {name:"ด่าน 3 รับออเดอร์เครื่องดื่ม",desc:"ฝึกชื่อเครื่องดื่มและจำนวน",emoji:"🧋",url:"order3.html"},
- {name:"ด่าน 4 เช็คบิลและทอนเงิน",desc:"รวมราคาและคำนวณเงินทอน",emoji:"🧾",url:"bill.html"},
- {name:"ด่าน 5 ลูกค้าออเดอร์ซับซ้อน",desc:"ทดสอบทักษะการรับออเดอร์ขั้นสูง",emoji:"🏮",url:"challenge.html"}
+ {
+  name:"ด่าน 1 รับออเดอร์อาหาร",
+  desc:"อ่านภาษาจีน เลือกอาหารและจำนวนให้ถูกต้อง",
+  emoji:"🥟",
+  url:"order.html",
+  progressId:1
+ },
+ {
+  name:"ด่าน 2 รับออเดอร์เครื่องดื่ม",
+  desc:"ฝึกชื่อเครื่องดื่มและจำนวน",
+  emoji:"🧋",
+  url:"order3.html",
+  progressId:3
+ },
+ {
+  name:"ด่าน 3 เช็คบิลและทอนเงิน",
+  desc:"รวมราคาและคำนวณเงินทอน",
+  emoji:"🧾",
+  url:"bill.html",
+  progressId:4
+ }
 ];
 
 function showLevels(){
+
  let passed=[];
 
  try{
-  passed=JSON.parse(localStorage.getItem("supatchaPassed")||"[]");
+  passed=JSON.parse(
+   localStorage.getItem("supatchaPassed")||"[]"
+  );
+
   if(!Array.isArray(passed))passed=[];
+
  }catch(e){
   passed=[];
  }
@@ -74,29 +138,48 @@ function showLevels(){
  area.innerHTML="";
 
  stages.forEach((stage,index)=>{
-  const unlocked=index===0||passed.includes(index);
-  const completed=passed.includes(index+1);
+
+  const unlocked=
+   index===0 ||
+   passed.includes(stages[index-1].progressId);
+
+  const completed=passed.includes(stage.progressId);
 
   const div=document.createElement("div");
+
   div.className="level"+(unlocked?"":" locked");
 
   div.innerHTML=`
    <div class="emoji">${stage.emoji}</div>
+
    <div class="info">
     <h3>${stage.name}</h3>
     <p>${stage.desc}</p>
+
     <div class="status">
-     ${completed?"✅ ผ่านแล้ว":unlocked?"🔓 พร้อมเล่น":"🔒 ต้องผ่านด่านก่อนหน้า"}
+     ${completed
+       ?"✅ ผ่านแล้ว"
+       :unlocked
+       ?"🔓 พร้อมเล่น"
+       :"🔒 ต้องผ่านด่านก่อนหน้า"}
     </div>
    </div>
-   ${unlocked?`<a href="${stage.url}" class="play">เริ่ม</a>`:"<span>🔒</span>"}
+
+   ${
+    unlocked
+     ?`<a href="${stage.url}" class="play">เริ่ม</a>`
+     :"<span>🔒</span>"
+   }
   `;
 
   area.appendChild(div);
+
  });
+
 }
 
 showLevels();
+
 </script>
 
 </body>
