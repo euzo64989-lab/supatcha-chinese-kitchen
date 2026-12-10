@@ -191,19 +191,53 @@ function checkOrder(){
  }
 }
 
+
 function nextOrder(){
  current++;
- if(current>=orders.length){
-  document.querySelector(".card:last-of-type").innerHTML=`
-   <h2 style="text-align:center">🏆 จบด่าน 2 แล้ว!</h2>
-   <h3 style="text-align:center">คะแนน ${score} / 5</h3>
-   <p style="text-align:center">ขอบคุณที่ช่วยร้านรับออเดอร์นะ!</p>
-   <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
-   <button class="main" onclick="location.href='levels.html'">กลับหน้าด่าน</button>`;
-  return;
+
+ if(current<orders.length){
+  showOrder();
+ }else{
+
+  if(score===orders.length){
+   let passed=[];
+
+   try{
+    passed=JSON.parse(
+     localStorage.getItem("supatchaPassed")||"[]"
+    );
+   }catch(e){
+    passed=[];
+   }
+
+   if(!Array.isArray(passed))passed=[];
+
+   if(!passed.includes(2)){
+    passed.push(2);
+   }
+
+   localStorage.setItem(
+    "supatchaPassed",
+    JSON.stringify(passed)
+   );
+  }
+
+  document.querySelector(".container").innerHTML=`
+   <div class="card" style="text-align:center">
+    <div style="font-size:65px">🏆</div>
+    <h2>จบด่าน 2 แล้ว!</h2>
+    <h3>คะแนน ${score} / ${orders.length}</h3>
+    ${
+     score===orders.length
+     ? "<p style='color:green'>🎉 ยินดีด้วย! ผ่านด่าน 2 แล้ว</p><p>🔓 ปลดล็อกด่าน 3 เรียบร้อย!</p>"
+     : "<p>ยังไม่ผ่านด่าน ต้องได้คะแนนเต็ม 5/5 ลองอีกครั้งนะ!</p>"
+    }
+    <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
+    <button class="main" onclick="location.href='levels.html'">กลับหน้าด่าน</button>
+   </div>`;
  }
- showOrder();
 }
+
 
 showOrder();
 </script>
