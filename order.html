@@ -33,9 +33,7 @@ header{
   margin:15px 0;
   box-shadow:0 4px 12px #00000010;
 }
-.customer{
-  text-align:center;
-}
+.customer{text-align:center}
 .person{font-size:55px}
 .chinese{
   color:#b83d35;
@@ -47,13 +45,6 @@ header{
 .pinyin{
   text-align:center;
   color:#98766b;
-}
-.translation{
-  text-align:center;
-  background:#fff3e5;
-  padding:12px;
-  border-radius:12px;
-  margin-top:12px;
 }
 .food{
   display:grid;
@@ -108,9 +99,7 @@ header{
   font-weight:bold;
   margin-top:15px;
 }
-.next{
-  display:none;
-}
+.next{display:none}
 .back{
   display:block;
   text-align:center;
@@ -137,7 +126,6 @@ header{
   <h3>💬 ออเดอร์จากลูกค้า</h3>
   <div class="chinese" id="cn"></div>
   <div class="pinyin" id="py"></div>
-  <div class="translation" id="th"></div>
 </div>
 
 <div class="card">
@@ -151,7 +139,7 @@ header{
     <button onclick="changeQty(1)">+</button>
   </div>
 
-  <button class="main" onclick="checkOrder()">ยืนยันออเดอร์</button>
+  <button class="main" id="confirm" onclick="checkOrder()">ยืนยันออเดอร์</button>
   <div class="feedback" id="feedback"></div>
   <button class="main next" id="next" onclick="nextOrder()">ลูกค้าคนต่อไป →</button>
 </div>
@@ -162,19 +150,19 @@ header{
 
 <script>
 const menu=[
- {cn:"牛肉面",py:"Niúròu miàn",th:"บะหมี่เนื้อวัว",emoji:"🍜"},
- {cn:"饺子",py:"Jiǎozi",th:"เกี๊ยว",emoji:"🥟"},
- {cn:"炒饭",py:"Chǎofàn",th:"ข้าวผัด",emoji:"🍛"},
- {cn:"包子",py:"Bāozi",th:"ซาลาเปา",emoji:"🥠"},
- {cn:"鸡肉饭",py:"Jīròu fàn",th:"ข้าวไก่",emoji:"🍗"}
+ {cn:"牛肉面",py:"Niúròu miàn",emoji:"🍜"},
+ {cn:"饺子",py:"Jiǎozi",emoji:"🥟"},
+ {cn:"炒饭",py:"Chǎofàn",emoji:"🍛"},
+ {cn:"包子",py:"Bāozi",emoji:"🥠"},
+ {cn:"鸡肉饭",py:"Jīròu fàn",emoji:"🍗"}
 ];
 
 const orders=[
- {food:0,qty:2,cn:"我要两碗牛肉面。",py:"Wǒ yào liǎng wǎn niúròu miàn.",th:"ฉันต้องการบะหมี่เนื้อวัว 2 ชาม"},
- {food:1,qty:3,cn:"我要三个饺子。",py:"Wǒ yào sān ge jiǎozi.",th:"ฉันต้องการเกี๊ยว 3 ชิ้น"},
- {food:2,qty:2,cn:"我要两份炒饭。",py:"Wǒ yào liǎng fèn chǎofàn.",th:"ฉันต้องการข้าวผัด 2 จาน"},
- {food:3,qty:4,cn:"我要四个包子。",py:"Wǒ yào sì ge bāozi.",th:"ฉันต้องการซาลาเปา 4 ลูก"},
- {food:4,qty:3,cn:"我要三份鸡肉饭。",py:"Wǒ yào sān fèn jīròu fàn.",th:"ฉันต้องการข้าวไก่ 3 จาน"}
+ {food:0,qty:2,cn:"我要两碗牛肉面。",py:"Wǒ yào liǎng wǎn niúròu miàn."},
+ {food:1,qty:3,cn:"我要三个饺子。",py:"Wǒ yào sān ge jiǎozi."},
+ {food:2,qty:2,cn:"我要两份炒饭。",py:"Wǒ yào liǎng fèn chǎofàn."},
+ {food:3,qty:4,cn:"我要四个包子。",py:"Wǒ yào sì ge bāozi."},
+ {food:4,qty:3,cn:"我要三份鸡肉饭。",py:"Wǒ yào sān fèn jīròu fàn."}
 ];
 
 let current=0;
@@ -185,65 +173,87 @@ let score=0;
 
 function showOrder(){
  const o=orders[current];
+
  document.getElementById("round").textContent=current+1;
  document.getElementById("cn").textContent=o.cn;
  document.getElementById("py").textContent=o.py;
- document.getElementById("th").textContent=o.th;
- document.getElementById("qty").textContent=qty;
+ document.getElementById("qty").textContent=1;
  document.getElementById("feedback").textContent="";
  document.getElementById("next").style.display="none";
- document.querySelector(".main").style.display="block";
- document.querySelector(".main").disabled=false;
+ document.getElementById("confirm").style.display="block";
+
  answered=false;
  selected=-1;
  qty=1;
- document.getElementById("qty").textContent=qty;
 
  const area=document.getElementById("foods");
  area.innerHTML="";
+
  menu.forEach((food,i)=>{
   const btn=document.createElement("button");
-  btn.innerHTML =
-  "<span>"+food.emoji+"</span>"+
-  "<strong>"+food.cn+"</strong>";
+
+  btn.innerHTML=
+   "<span>"+food.emoji+"</span>"+
+   "<strong>"+food.cn+"</strong><br>"+
+   "<small>"+food.py+"</small>";
+
   btn.onclick=()=>{
    if(answered)return;
+
    selected=i;
-   document.querySelectorAll(".food button").forEach(b=>b.classList.remove("selected"));
+
+   document.querySelectorAll(".food button")
+    .forEach(b=>b.classList.remove("selected"));
+
    btn.classList.add("selected");
   };
+
   area.appendChild(btn);
  });
 }
 
 function changeQty(n){
  if(answered)return;
+
  qty=Math.max(1,Math.min(10,qty+n));
+
  document.getElementById("qty").textContent=qty;
 }
 
 function checkOrder(){
  if(answered)return;
+
  if(selected===-1){
-  document.getElementById("feedback").textContent="กรุณาเลือกอาหารก่อนนะ";
+  document.getElementById("feedback").textContent=
+   "กรุณาเลือกอาหารก่อนนะ";
   return;
  }
+
  answered=true;
+
  const o=orders[current];
  const correct=selected===o.food && qty===o.qty;
 
  if(correct){
   score++;
-  document.getElementById("feedback").textContent="ถูกต้อง! รับออเดอร์สำเร็จ 🎉";
-  document.getElementById("feedback").style.color="#299447";
- }else{
-  document.getElementById("feedback").textContent="ยังไม่ถูกนะ ลองสังเกตคำสั่งอีกครั้ง!";
-  document.getElementById("feedback").style.color="#d9534f";
- }
- document.querySelector(".main").style.display="none";
- document.getElementById("next").style.display="block";
-}
 
+  document.getElementById("feedback").textContent=
+   "ถูกต้อง! รับออเดอร์สำเร็จ 🎉";
+
+  document.getElementById("feedback").style.color="#299447";
+
+  document.getElementById("confirm").style.display="none";
+  document.getElementById("next").style.display="block";
+
+ }else{
+  document.getElementById("feedback").textContent=
+   "ยังไม่ถูกนะ ลองสังเกตคำสั่งอีกครั้ง!";
+
+  document.getElementById("feedback").style.color="#d9534f";
+
+  answered=false;
+ }
+}
 
 function nextOrder(){
  current++;
@@ -251,10 +261,19 @@ function nextOrder(){
  if(current<orders.length){
   showOrder();
  }else{
+
   if(score===orders.length){
-   let passed=JSON.parse(
-    localStorage.getItem("supatchaPassed")||"[]"
-   );
+   let passed=[];
+
+   try{
+    passed=JSON.parse(
+     localStorage.getItem("supatchaPassed")||"[]"
+    );
+   }catch(e){
+    passed=[];
+   }
+
+   if(!Array.isArray(passed))passed=[];
 
    if(!passed.includes(1)){
     passed.push(1);
@@ -279,9 +298,9 @@ function nextOrder(){
     <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
     <a class="back" href="levels.html">กลับหน้าเลือกระดับ</a>
    </div>`;
- }
 }
 
+}
 
 showOrder();
 </script>
