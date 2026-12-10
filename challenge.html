@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ด่าน 5 - ภารกิจสุดท้าย</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;
+ font-family:Arial,sans-serif;
+ background:#fff3e5;color:#633c32;
+}
+.container{max-width:500px;margin:auto}
+h1{text-align:center;color:#a8322d}
+.card{
+ background:white;padding:18px;
+ border-radius:18px;margin:15px 0;
+ box-shadow:0 4px 12px #0001;
+}
+.order{
+ background:#fff3e5;padding:14px;
+ border-radius:14px;line-height:1.8;
+}
+.menu-item{
+ display:flex;justify-content:space-between;
+ gap:8px;padding:7px 0;
+ border-bottom:1px solid #eee;
+}
+.menu-item small{color:#98776b}
+.total{
+ text-align:right;font-size:20px;
+ font-weight:bold;color:#b83d35;
+ margin-top:12px;
+}
+.choices{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.choices button{
+ padding:14px 8px;border:2px solid #f0d9c6;
+ background:#fffaf5;border-radius:12px;
+ color:#633c32;font-size:17px;
+}
+.choices button.selected{
+ background:#ffe0cf;border-color:#b83d35;
+}
+.main{
+ width:100%;padding:15px;margin-top:14px;
+ background:#b83d35;color:white;border:0;
+ border-radius:12px;font-size:17px;
+}
+.feedback{text-align:center;font-weight:bold;margin:15px 0}
+#next{display:none}
+a{color:#a8322d}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🏮 ภารกิจสุดท้าย</h1>
+
+<div class="card">
+ <div style="text-align:center">
+  ⭐ ลูกค้าคนที่ <b id="round">1</b> / 5
+ </div>
+ <p style="text-align:center">อ่านออเดอร์ให้ละเอียดก่อนคิดเงิน!</p>
+ <div class="order">
+  <h3>🗣️ ลูกค้าสั่งอาหาร</h3>
+  <div id="customer"></div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>📖 เมนูและราคา</h3>
+ <div id="menu"></div>
+</div>
+
+<div class="card">
+ <h3>🧾 สรุปยอดขาย</h3>
+ <div>总价 / Zǒngjià</div>
+ <div class="total"><span id="total">0</span> 元</div>
+ <p>💵 ลูกค้าจ่าย: <b id="paid">0</b> 元</p>
+ <hr>
+ <h3>💰 เงินทอนที่ถูกต้องเท่าไร?</h3>
+ <div class="choices" id="choices"></div>
+ <div class="feedback" id="feedback"></div>
+ <button class="main" id="confirm" onclick="checkAnswer()">ยืนยันคำตอบ</button>
+ <button class="main" id="next" onclick="nextOrder()">ลูกค้าคนต่อไป ➜</button>
+</div>
+
+<div style="text-align:center">
+ คะแนน: <b id="score">0</b> / 5
+ <br><br>
+ <a href="levels.html">กลับหน้าด่าน</a>
+</div>
+</div>
+
+<script>
+const menu=[
+ {cn:"牛肉面",py:"Niúròu miàn",price:60},
+ {cn:"饺子",py:"Jiǎozi",price:40},
+ {cn:"炒饭",py:"Chǎofàn",price:50},
+ {cn:"包子",py:"Bāozi",price:20},
+ {cn:"鸡肉饭",py:"Jīròu fàn",price:55},
+ {cn:"奶茶",py:"Nǎichá",price:35},
+ {cn:"绿茶",py:"Lǜchá",price:25},
+ {cn:"咖啡",py:"Kāfēi",price:40},
+ {cn:"果汁",py:"Guǒzhī",price:30},
+ {cn:"矿泉水",py:"Kuàngquán shuǐ",price:15}
+];
+
+const orders=[
+ {
+  sentence:"我要一碗牛肉面、两份饺子和两杯奶茶。",
+  pinyin:"Wǒ yào yì wǎn niúròu miàn, liǎng fèn jiǎozi hé liǎng bēi nǎichá.",
+  items:[1,2,0,0,0,2,0,0,0,0],
+  pay:300
+ },
+ {
+  sentence:"我要两份炒饭、三个包子、一杯绿茶和一瓶果汁。",
+  pinyin:"Wǒ yào liǎng fèn chǎofàn, sān ge bāozi, yì bēi lǜchá hé yì píng guǒzhī.",
+  items:[0,0,2,3,0,0,1,0,1,0],
+  pay:300
+ },
+ {
+  sentence:"我要一碗牛肉面、两份鸡肉饭、一杯奶茶、一杯咖啡和两瓶矿泉水。",
+  pinyin:"Wǒ yào yì wǎn niúròu miàn, liǎng fèn jīròu fàn, yì bēi nǎichá, yì bēi kāfēi hé liǎng píng kuàngquán shuǐ.",
+  items:[1,0,0,0,2,1,0,1,0,2],
+  pay:400
+ },
+ {
+  sentence:"我要三份饺子、一份炒饭、两杯绿茶、一杯咖啡和一瓶矿泉水。",
+  pinyin:"Wǒ yào sān fèn jiǎozi, yí fèn chǎofàn, liǎng bēi lǜchá, yì bēi kāfēi hé yì píng kuàngquán shuǐ.",
+  items:[0,3,1,0,0,0,2,1,0,1],
+  pay:500
+ },
+ {
+  sentence:"我要两碗牛肉面、两份饺子、两份炒饭、两个包子、一份鸡肉饭、两杯奶茶、两杯绿茶、一杯咖啡、一杯果汁和两瓶矿泉水。",
+  pinyin:"Wǒ yào liǎng wǎn niúròu miàn, liǎng fèn jiǎozi, liǎng fèn chǎofàn, liǎng ge bāozi, yí fèn jīròu fàn, liǎng bēi nǎichá, liǎng bēi lǜchá, yì bēi kāfēi, yì bēi guǒzhī hé liǎng píng kuàngquán shuǐ.",
+  items:[2,2,2,2,1,2,2,1,1,2],
+  pay:700
+ }
+];
+
+let current=0;
+let score=0;
+let total=0;
+let selected=0;
+let answered=false;
+
+function showOrder(){
+ const order=orders[current];
+ total=0;
+ selected=0;
+ answered=false;
+
+ document.getElementById("round").textContent=current+1;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("confirm").style.display="block";
+ document.getElementById("next").style.display="none";
+
+ document.getElementById("customer").innerHTML=`
+  <b>${order.sentence}</b>
+  <br><small>${order.pinyin}</small>
+ `;
+
+ let menuHTML="";
+ menu.forEach(item=>{
+  menuHTML+=`
+   <div class="menu-item">
+    <div><b>${item.cn}</b><br><small>${item.py}</small></div>
+    <b>${item.price} 元</b>
+   </div>
+  `;
+ });
+ document.getElementById("menu").innerHTML=menuHTML;
+
+ order.items.forEach((qty,i)=>{
+  total+=qty*menu[i].price;
+ });
+
+ document.getElementById("total").textContent=total;
+ document.getElementById("paid").textContent=order.pay;
+
+ const correct=order.pay-total;
+ const options=[20,40,50,60,70,80,90,100,120,150,200,250];
+ if(!options.includes(correct))options.push(correct);
+
+ const shuffled=options.sort((a,b)=>a-b);
+ document.getElementById("choices").innerHTML="";
+
+ shuffled.forEach(value=>{
+  const btn=document.createElement("button");
+  btn.textContent=value+" 元";
+  btn.onclick=()=>{
+   if(answered)return;
+   selected=value;
+   document.querySelectorAll(".choices button")
+    .forEach(b=>b.classList.remove("selected"));
+   btn.classList.add("selected");
+  };
+  document.getElementById("choices").appendChild(btn);
+ });
+}
+
+function checkAnswer(){
+ if(answered)return;
+
+ if(selected===0){
+  document.getElementById("feedback").textContent="กรุณาเลือกเงินทอนก่อนนะ!";
+  return;
+ }
+
+ answered=true;
+ const correct=orders[current].pay-total;
+
+ if(selected===correct){
+  score++;
+  document.getElementById("feedback").textContent=
+   "🎉 ยอดเยี่ยม! เงินทอนถูกต้อง "+correct+" 元";
+  document.getElementById("feedback").style.color="green";
+ }else{
+  document.getElementById("feedback").textContent=
+   "❌ ยังไม่ถูกต้อง เงินทอนที่ถูกคือ "+correct+" 元";
+  document.getElementById("feedback").style.color="red";
+ }
+
+ document.getElementById("score").textContent=score;
+ document.getElementById("confirm").style.display="none";
+ document.getElementById("next").style.display="block";
+}
+
+function nextOrder(){
+ current++;
+
+ if(current<orders.length){
+  showOrder();
+  return;
+ }
+
+ if(score===5){
+  let passed=[];
+  try{
+   passed=JSON.parse(localStorage.getItem("supatchaPassed")||"[]");
+  }catch(e){passed=[]}
+  if(!Array.isArray(passed))passed=[];
+  if(!passed.includes(5))passed.push(5);
+  localStorage.setItem("supatchaPassed",JSON.stringify(passed));
+ }
+
+ document.querySelector(".container").innerHTML=`
+  <div class="card" style="text-align:center">
+   <div style="font-size:65px">🏆</div>
+   <h2>ภารกิจสุดท้ายเสร็จสิ้น!</h2>
+   <h3>คะแนน ${score} / 5</h3>
+   ${
+    score===5
+    ? "<p style='color:green'>🎉 ยินดีด้วย! คุณผ่านครบทุกด่านแล้ว!</p><p>🏮 คุณคือเจ้าของร้านอาหารจีนมืออาชีพ!</p>"
+    : "<p>ยังไม่ผ่านภารกิจ ลองฝึกอีกครั้งเพื่อทำคะแนนเต็ม 5/5 นะ!</p>"
+   }
+   <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
+   <button class="main" onclick="location.href='levels.html'">กลับหน้าด่าน</button>
+  </div>
+ `;
+}
+
+showOrder();
+</script>
+</body>
+</html>
