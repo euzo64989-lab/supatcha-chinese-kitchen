@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ด่าน 2 - รับออเดอร์หลายรายการ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;
+ background:#fff5e8;color:#542b25;
+}
+.container{
+ max-width:520px;margin:auto;
+}
+h1{text-align:center;color:#a83225}
+.card{
+ background:white;padding:20px;
+ border-radius:20px;margin:16px 0;
+ box-shadow:0 4px 12px #0001;
+}
+.order{
+ background:#fff0e6;
+ padding:16px;border-radius:14px;
+ text-align:center;
+}
+.chinese{font-size:27px;font-weight:bold}
+.pinyin{color:#a45b42;margin:10px 0}
+.menu-item{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ gap:8px;padding:12px;
+ border-bottom:1px solid #eee;
+}
+.menu-name{font-size:19px;font-weight:bold}
+.controls{display:flex;align-items:center;gap:10px}
+button{
+ border:0;border-radius:10px;
+ padding:10px 14px;font-size:17px;
+ background:#a83225;color:white;
+}
+button:disabled{opacity:.4}
+.qty{font-weight:bold;min-width:20px;text-align:center}
+.main{
+ width:100%;margin-top:15px;
+ padding:14px;background:#d66b37;
+}
+#message{text-align:center;font-weight:bold;margin:15px}
+#next{display:none;width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🥢 ด่าน 2 รับออเดอร์หลายรายการ</h1>
+
+<div class="card">
+ <div style="text-align:center">👩🏻‍🍳 ลูกค้าคนที่ <span id="customer">1</span></div>
+ <div class="order">
+  <div class="chinese" id="cn"></div>
+  <div class="pinyin" id="py"></div>
+  <div id="th"></div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>🍜 เลือกอาหารตามออเดอร์</h3>
+ <div id="menu"></div>
+ <button class="main" id="confirm" onclick="checkOrder()">ยืนยันออเดอร์</button>
+ <div id="message"></div>
+ <button id="next" onclick="nextOrder()">ลูกค้าคนต่อไป ➜</button>
+</div>
+
+<div style="text-align:center">
+ คะแนน: <span id="score">0</span> / 5
+ <br><br>
+ <a href="levels.html">กลับหน้าด่าน</a>
+</div>
+</div>
+
+<script>
+const menu=[
+ {cn:"牛肉面",py:"Niúròu miàn",emoji:"🍜"},
+ {cn:"饺子",py:"Jiǎozi",emoji:"🥟"},
+ {cn:"炒饭",py:"Chǎofàn",emoji:"🍛"},
+ {cn:"包子",py:"Bāozi",emoji:"🥠"},
+ {cn:"鸡肉饭",py:"Jīròu fàn",emoji:"🍗"}
+];
+
+const orders=[
+ {
+ cn:"我要两碗牛肉面和三个饺子。",
+ py:"Wǒ yào liǎng wǎn niúròu miàn hé sān ge jiǎozi.",
+ th:"ฉันต้องการบะหมี่เนื้อวัว 2 ชาม และเกี๊ยว 3 ชิ้น",
+ items:[2,3,0,0,0]
+ },
+ {
+ cn:"我要一份炒饭和两个包子。",
+ py:"Wǒ yào yí fèn chǎofàn hé liǎng ge bāozi.",
+ th:"ฉันต้องการข้าวผัด 1 จาน และซาลาเปา 2 ลูก",
+ items:[0,0,1,2,0]
+ },
+ {
+ cn:"我要三份鸡肉饭和两碗牛肉面。",
+ py:"Wǒ yào sān fèn jīròu fàn hé liǎng wǎn niúròu miàn.",
+ th:"ฉันต้องการข้าวไก่ 3 จาน และบะหมี่เนื้อวัว 2 ชาม",
+ items:[2,0,0,0,3]
+ },
+ {
+ cn:"我要四个饺子和一份炒饭。",
+ py:"Wǒ yào sì ge jiǎozi hé yí fèn chǎofàn.",
+ th:"ฉันต้องการเกี๊ยว 4 ชิ้น และข้าวผัด 1 จาน",
+ items:[0,4,1,0,0]
+ },
+ {
+ cn:"我要两个包子、两份鸡肉饭和三个饺子。",
+ py:"Wǒ yào liǎng ge bāozi, liǎng fèn jīròu fàn hé sān ge jiǎozi.",
+ th:"ฉันต้องการซาลาเปา 2 ลูก ข้าวไก่ 2 จาน และเกี๊ยว 3 ชิ้น",
+ items:[0,3,0,2,2]
+ }
+];
+
+let current=0;
+let score=0;
+let selected=[0,0,0,0,0];
+let answered=false;
+
+function showOrder(){
+ const order=orders[current];
+ document.getElementById("customer").textContent=current+1;
+ document.getElementById("cn").textContent=order.cn;
+ document.getElementById("py").textContent=order.py;
+ document.getElementById("th").textContent=order.th;
+ document.getElementById("message").textContent="";
+ document.getElementById("next").style.display="none";
+ document.getElementById("confirm").style.display="block";
+ document.getElementById("confirm").disabled=false;
+ answered=false;
+ selected=[0,0,0,0,0];
+ renderMenu();
+}
+
+function renderMenu(){
+ const area=document.getElementById("menu");
+ area.innerHTML="";
+ menu.forEach((food,i)=>{
+  const div=document.createElement("div");
+  div.className="menu-item";
+  div.innerHTML=`
+   <div>
+    <div class="menu-name">${food.emoji} ${food.cn}</div>
+    <small>${food.py}</small>
+   </div>
+   <div class="controls">
+    <button onclick="changeQty(${i},-1)">−</button>
+    <span class="qty">${selected[i]}</span>
+    <button onclick="changeQty(${i},1)">+</button>
+   </div>`;
+  area.appendChild(div);
+ });
+}
+
+function changeQty(index,amount){
+ if(answered)return;
+ selected[index]=Math.max(0,Math.min(9,selected[index]+amount));
+ renderMenu();
+}
+
+function checkOrder(){
+ if(answered)return;
+ if(selected.every(n=>n===0)){
+  document.getElementById("message").textContent="กรุณาเลือกอาหารก่อนนะ!";
+  return;
+ }
+ answered=true;
+ const correct=orders[current].items;
+ const isCorrect=selected.every((n,i)=>n===correct[i]);
+
+ if(isCorrect){
+  score++;
+  document.getElementById("message").textContent="🎉 ถูกต้อง! รับออเดอร์สำเร็จ";
+ }else{
+  document.getElementById("message").textContent="❌ ยังไม่ถูกต้อง ลองดูคำแปลและตรวจจำนวนอีกครั้ง";
+  answered=false;
+ }
+ document.getElementById("score").textContent=score;
+ if(isCorrect){
+  document.getElementById("confirm").style.display="none";
+  document.getElementById("next").style.display="block";
+ }
+}
+
+function nextOrder(){
+ current++;
+ if(current>=orders.length){
+  document.querySelector(".card:last-of-type").innerHTML=`
+   <h2 style="text-align:center">🏆 จบด่าน 2 แล้ว!</h2>
+   <h3 style="text-align:center">คะแนน ${score} / 5</h3>
+   <p style="text-align:center">ขอบคุณที่ช่วยร้านรับออเดอร์นะ!</p>
+   <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
+   <button class="main" onclick="location.href='levels.html'">กลับหน้าด่าน</button>`;
+  return;
+ }
+ showOrder();
+}
+
+showOrder();
+</script>
+</body>
+</html>
