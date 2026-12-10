@@ -12,9 +12,7 @@ body{
  font-family:Arial,sans-serif;
  background:#fff5e8;color:#542b25;
 }
-.container{
- max-width:520px;margin:auto;
-}
+.container{max-width:520px;margin:auto}
 h1{text-align:center;color:#a83225}
 .card{
  background:white;padding:20px;
@@ -60,7 +58,6 @@ button:disabled{opacity:.4}
  <div class="order">
   <div class="chinese" id="cn"></div>
   <div class="pinyin" id="py"></div>
-  <div id="th"></div>
  </div>
 </div>
 
@@ -92,31 +89,26 @@ const orders=[
  {
  cn:"我要两碗牛肉面和三个饺子。",
  py:"Wǒ yào liǎng wǎn niúròu miàn hé sān ge jiǎozi.",
- th:"ฉันต้องการบะหมี่เนื้อวัว 2 ชาม และเกี๊ยว 3 ชิ้น",
  items:[2,3,0,0,0]
  },
  {
  cn:"我要一份炒饭和两个包子。",
  py:"Wǒ yào yí fèn chǎofàn hé liǎng ge bāozi.",
- th:"ฉันต้องการข้าวผัด 1 จาน และซาลาเปา 2 ลูก",
  items:[0,0,1,2,0]
  },
  {
  cn:"我要三份鸡肉饭和两碗牛肉面。",
  py:"Wǒ yào sān fèn jīròu fàn hé liǎng wǎn niúròu miàn.",
- th:"ฉันต้องการข้าวไก่ 3 จาน และบะหมี่เนื้อวัว 2 ชาม",
  items:[2,0,0,0,3]
  },
  {
  cn:"我要四个饺子和一份炒饭。",
  py:"Wǒ yào sì ge jiǎozi hé yí fèn chǎofàn.",
- th:"ฉันต้องการเกี๊ยว 4 ชิ้น และข้าวผัด 1 จาน",
  items:[0,4,1,0,0]
  },
  {
  cn:"我要两个包子、两份鸡肉饭和三个饺子。",
  py:"Wǒ yào liǎng ge bāozi, liǎng fèn jīròu fàn hé sān ge jiǎozi.",
- th:"ฉันต้องการซาลาเปา 2 ลูก ข้าวไก่ 2 จาน และเกี๊ยว 3 ชิ้น",
  items:[0,3,0,2,2]
  }
 ];
@@ -131,7 +123,6 @@ function showOrder(){
  document.getElementById("customer").textContent=current+1;
  document.getElementById("cn").textContent=order.cn;
  document.getElementById("py").textContent=order.py;
- document.getElementById("th").textContent=order.th;
  document.getElementById("message").textContent="";
  document.getElementById("next").style.display="none";
  document.getElementById("confirm").style.display="block";
@@ -181,7 +172,7 @@ function checkOrder(){
   score++;
   document.getElementById("message").textContent="🎉 ถูกต้อง! รับออเดอร์สำเร็จ";
  }else{
-  document.getElementById("message").textContent="❌ ยังไม่ถูกต้อง ลองดูคำแปลและตรวจจำนวนอีกครั้ง";
+  document.getElementById("message").textContent="❌ จำนวนยังไม่ถูกต้อง ลองตรวจสอบอีกครั้ง";
   answered=false;
  }
  document.getElementById("score").textContent=score;
@@ -191,35 +182,22 @@ function checkOrder(){
  }
 }
 
-
 function nextOrder(){
  current++;
 
  if(current<orders.length){
   showOrder();
  }else{
-
   if(score===orders.length){
    let passed=[];
-
    try{
-    passed=JSON.parse(
-     localStorage.getItem("supatchaPassed")||"[]"
-    );
+    passed=JSON.parse(localStorage.getItem("supatchaPassed")||"[]");
    }catch(e){
     passed=[];
    }
-
    if(!Array.isArray(passed))passed=[];
-
-   if(!passed.includes(2)){
-    passed.push(2);
-   }
-
-   localStorage.setItem(
-    "supatchaPassed",
-    JSON.stringify(passed)
-   );
+   if(!passed.includes(2))passed.push(2);
+   localStorage.setItem("supatchaPassed",JSON.stringify(passed));
   }
 
   document.querySelector(".container").innerHTML=`
@@ -237,7 +215,6 @@ function nextOrder(){
    </div>`;
  }
 }
-
 
 showOrder();
 </script>
