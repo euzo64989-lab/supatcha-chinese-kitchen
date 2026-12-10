@@ -94,9 +94,8 @@ function showOrder(){
  const o=orders[current];
  document.getElementById("order").innerHTML=`
  <h3>📢 ลูกค้าสั่งว่า</h3>
- <div style="font-size:23px">${o.text}</div>
- <div>${o.py}</div>
- <div style="color:#a64d32">${o.th}</div>`;
+  <div style="font-size:25px">${o.text}</div>
+ <div>${o.py}</div>`;
  document.getElementById("menu").innerHTML=menu.map((m,i)=>`
  <div class="menu-item">
   <div style="font-size:30px">${m.emoji}</div>
