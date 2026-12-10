@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ด่าน 3 - รับออเดอร์เครื่องดื่ม</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;
+ background:#fff5e8;color:#543b32;
+}
+.container{max-width:520px;margin:auto}
+h1{text-align:center;color:#a64d32}
+.card{
+ background:white;padding:20px;border-radius:20px;
+ margin:15px 0;box-shadow:0 4px 12px #0001;
+}
+.customer{text-align:center;font-size:55px}
+.order{
+ background:#fff0df;padding:15px;border-radius:15px;
+ text-align:center;line-height:1.8;
+}
+.menu-item{
+ display:flex;align-items:center;gap:10px;
+ padding:12px;margin:10px 0;
+ border:2px solid #f0dfd1;border-radius:14px;
+ background:#fffdf9;
+}
+.menu-item .info{flex:1}
+.menu-item input{
+ width:65px;padding:9px;font-size:18px;
+ border:1px solid #c9a995;border-radius:9px;
+ text-align:center;
+}
+button{
+ width:100%;padding:14px;border:0;border-radius:12px;
+ background:#b75d3c;color:white;font-size:17px;
+ margin-top:12px;cursor:pointer;
+}
+button:disabled{background:#aaa}
+.small{background:#8c715f}
+.feedback{text-align:center;font-weight:bold;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🧋 ด่าน 3 รับออเดอร์เครื่องดื่ม</h1>
+
+<div class="card">
+ <div id="progress">ลูกค้าคนที่ 1 / 5</div>
+ <div class="customer">🧑‍🍳</div>
+ <div class="order" id="order"></div>
+</div>
+
+<div class="card">
+ <h3>🥤 เลือกเครื่องดื่มและจำนวน</h3>
+ <div id="menu"></div>
+ <button id="checkBtn" onclick="checkOrder()">ยืนยันออเดอร์</button>
+ <div class="feedback" id="feedback"></div>
+ <button id="nextBtn" onclick="nextOrder()" style="display:none">รับลูกค้าคนต่อไป ➜</button>
+</div>
+</div>
+
+<script>
+const menu=[
+ {cn:"奶茶",py:"Nǎichá",th:"ชานม",emoji:"🧋"},
+ {cn:"绿茶",py:"Lǜchá",th:"ชาเขียว",emoji:"🍵"},
+ {cn:"咖啡",py:"Kāfēi",th:"กาแฟ",emoji:"☕"},
+ {cn:"果汁",py:"Guǒzhī",th:"น้ำผลไม้",emoji:"🧃"},
+ {cn:"矿泉水",py:"Kuàngquán shuǐ",th:"น้ำแร่",emoji:"💧"}
+];
+
+const orders=[
+ {text:"我要两杯奶茶和三杯绿茶。",py:"Wǒ yào liǎng bēi nǎichá hé sān bēi lǜchá.",th:"ฉันต้องการชานม 2 แก้ว และชาเขียว 3 แก้ว",items:[2,3,0,0,0]},
+ {text:"我要一杯咖啡和两杯果汁。",py:"Wǒ yào yì bēi kāfēi hé liǎng bēi guǒzhī.",th:"ฉันต้องการกาแฟ 1 แก้ว และน้ำผลไม้ 2 แก้ว",items:[0,0,1,2,0]},
+ {text:"我要三瓶矿泉水和两杯绿茶。",py:"Wǒ yào sān píng kuàngquán shuǐ hé liǎng bēi lǜchá.",th:"ฉันต้องการน้ำแร่ 3 ขวด และชาเขียว 2 แก้ว",items:[0,2,0,0,3]},
+ {text:"我要四杯奶茶和一杯咖啡。",py:"Wǒ yào sì bēi nǎichá hé yì bēi kāfēi.",th:"ฉันต้องการชานม 4 แก้ว และกาแฟ 1 แก้ว",items:[4,0,1,0,0]},
+ {text:"我要两杯果汁、三杯咖啡和一瓶水。",py:"Wǒ yào liǎng bēi guǒzhī, sān bēi kāfēi hé yì píng shuǐ.",th:"ฉันต้องการน้ำผลไม้ 2 แก้ว กาแฟ 3 แก้ว และน้ำแร่ 1 ขวด",items:[0,0,3,2,1]}
+];
+
+let current=0;
+let score=0;
+let selected=[0,0,0,0,0];
+let answered=false;
+
+function showOrder(){
+ answered=false;
+ selected=[0,0,0,0,0];
+ document.getElementById("progress").textContent=
+ "ลูกค้าคนที่ "+(current+1)+" / "+orders.length;
+ const o=orders[current];
+ document.getElementById("order").innerHTML=`
+ <h3>📢 ลูกค้าสั่งว่า</h3>
+ <div style="font-size:23px">${o.text}</div>
+ <div>${o.py}</div>
+ <div style="color:#a64d32">${o.th}</div>`;
+ document.getElementById("menu").innerHTML=menu.map((m,i)=>`
+ <div class="menu-item">
+  <div style="font-size:30px">${m.emoji}</div>
+  <div class="info">
+   <b>${m.cn}</b><br>
+   ${m.py}<br>
+   ${m.th}
+  </div>
+  <input type="number" min="0" max="10" value="0"
+   id="qty${i}" inputmode="numeric">
+ </div>`).join("");
+ document.getElementById("feedback").textContent="";
+ document.getElementById("checkBtn").style.display="block";
+ document.getElementById("nextBtn").style.display="none";
+}
+
+function checkOrder(){
+ if(answered)return;
+ selected=menu.map((m,i)=>{
+  return Math.max(0,Math.min(10,
+   parseInt(document.getElementById("qty"+i).value)||0
+  ));
+ });
+ const correct=selected.every((v,i)=>v===orders[current].items[i]);
+ const feedback=document.getElementById("feedback");
+
+ if(correct){
+  score++;
+  answered=true;
+  feedback.style.color="green";
+  feedback.textContent="✅ ถูกต้อง! รับออเดอร์สำเร็จ";
+  document.getElementById("checkBtn").style.display="none";
+  document.getElementById("nextBtn").style.display="block";
+ }else{
+  feedback.style.color="red";
+  feedback.textContent="❌ จำนวนยังไม่ถูกต้อง ลองตรวจสอบแล้วแก้ไขอีกครั้ง";
+ }
+}
+
+function nextOrder(){
+ current++;
+ if(current<orders.length){
+  showOrder();
+ }else{
+  if(score===orders.length){
+   let passed=[];
+   try{
+    passed=JSON.parse(localStorage.getItem("supatchaPassed")||"[]");
+   }catch(e){passed=[]}
+   if(!Array.isArray(passed))passed=[];
+   if(!passed.includes(3))passed.push(3);
+   localStorage.setItem("supatchaPassed",JSON.stringify(passed));
+  }
+
+  document.querySelector(".container").innerHTML=`
+   <div class="card" style="text-align:center">
+    <div style="font-size:65px">🏆</div>
+    <h2>จบด่าน 3 แล้ว!</h2>
+    <h3>คะแนน ${score} / ${orders.length}</h3>
+    ${
+     score===orders.length
+     ? "<p style='color:green'>🎉 ผ่านด่าน 3 แล้ว!</p><p>🔓 ปลดล็อกด่าน 4 เรียบร้อย!</p>"
+     : "<p>ยังไม่ผ่าน ต้องได้คะแนนเต็ม 5/5 ลองอีกครั้งนะ!</p>"
+    }
+    <button onclick="location.reload()">เล่นอีกครั้ง</button>
+    <button class="small" onclick="location.href='levels.html'">กลับหน้าด่าน</button>
+   </div>`;
+ }
+}
+
+showOrder();
+</script>
+</body>
+</html>
