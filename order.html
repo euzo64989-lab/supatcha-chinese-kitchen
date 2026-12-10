@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รับออเดอร์ - Supatcha's Chinese Kitchen</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#fff3e5;
+  color:#633c32;
+}
+header{
+  background:#b83d35;
+  color:white;
+  padding:17px;
+  text-align:center;
+  font-weight:bold;
+}
+.container{
+  max-width:430px;
+  margin:auto;
+  padding:18px;
+}
+.card{
+  background:white;
+  padding:18px;
+  border-radius:18px;
+  margin:15px 0;
+  box-shadow:0 4px 12px #00000010;
+}
+.customer{
+  text-align:center;
+}
+.person{font-size:55px}
+.chinese{
+  color:#b83d35;
+  font-size:25px;
+  font-weight:bold;
+  text-align:center;
+  margin:15px 0;
+}
+.pinyin{
+  text-align:center;
+  color:#98766b;
+}
+.translation{
+  text-align:center;
+  background:#fff3e5;
+  padding:12px;
+  border-radius:12px;
+  margin-top:12px;
+}
+.food{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.food button{
+  background:#fffaf5;
+  border:2px solid #f0d9c6;
+  border-radius:14px;
+  padding:14px 5px;
+  font-size:15px;
+  color:#633c32;
+}
+.food button.selected{
+  background:#ffe0cf;
+  border-color:#b83d35;
+}
+.food span{
+  display:block;
+  font-size:30px;
+  margin-bottom:7px;
+}
+.qty{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:25px;
+  margin:18px;
+}
+.qty button{
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:12px;
+  background:#f4d7c3;
+  font-size:22px;
+}
+.qty strong{font-size:24px}
+.main{
+  width:100%;
+  background:#b83d35;
+  color:white;
+  border:0;
+  padding:15px;
+  border-radius:13px;
+  font-size:17px;
+  margin-top:15px;
+}
+.feedback{
+  text-align:center;
+  font-weight:bold;
+  margin-top:15px;
+}
+.next{
+  display:none;
+}
+.back{
+  display:block;
+  text-align:center;
+  color:#b83d35;
+  text-decoration:none;
+  margin:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🏮 SUPATCHA'S CHINESE KITCHEN</header>
+
+<div class="container">
+
+<div class="card customer">
+  <div class="person">👩🏻</div>
+  <h3>ลูกค้าคนที่ <span id="round">1</span></h3>
+  <p>ลูกค้ากำลังสั่งอาหาร...</p>
+</div>
+
+<div class="card">
+  <h3>💬 ออเดอร์จากลูกค้า</h3>
+  <div class="chinese" id="cn"></div>
+  <div class="pinyin" id="py"></div>
+  <div class="translation" id="th"></div>
+</div>
+
+<div class="card">
+  <h3>🍜 เลือกอาหารที่ลูกค้าสั่ง</h3>
+  <div class="food" id="foods"></div>
+
+  <h3 style="text-align:center">จำนวนอาหาร</h3>
+  <div class="qty">
+    <button onclick="changeQty(-1)">−</button>
+    <strong id="qty">1</strong>
+    <button onclick="changeQty(1)">+</button>
+  </div>
+
+  <button class="main" onclick="checkOrder()">ยืนยันออเดอร์</button>
+  <div class="feedback" id="feedback"></div>
+  <button class="main next" id="next" onclick="nextOrder()">ลูกค้าคนต่อไป →</button>
+</div>
+
+<a href="levels.html" class="back">← กลับหน้าเลือกระดับ</a>
+
+</div>
+
+<script>
+const menu=[
+ {cn:"牛肉面",py:"Niúròu miàn",th:"บะหมี่เนื้อวัว",emoji:"🍜"},
+ {cn:"饺子",py:"Jiǎozi",th:"เกี๊ยว",emoji:"🥟"},
+ {cn:"炒饭",py:"Chǎofàn",th:"ข้าวผัด",emoji:"🍛"},
+ {cn:"包子",py:"Bāozi",th:"ซาลาเปา",emoji:"🥠"},
+ {cn:"鸡肉饭",py:"Jīròu fàn",th:"ข้าวไก่",emoji:"🍗"}
+];
+
+const orders=[
+ {food:0,qty:2,cn:"我要两碗牛肉面。",py:"Wǒ yào liǎng wǎn niúròu miàn.",th:"ฉันต้องการบะหมี่เนื้อวัว 2 ชาม"},
+ {food:1,qty:3,cn:"我要三个饺子。",py:"Wǒ yào sān ge jiǎozi.",th:"ฉันต้องการเกี๊ยว 3 ชิ้น"},
+ {food:2,qty:2,cn:"我要两份炒饭。",py:"Wǒ yào liǎng fèn chǎofàn.",th:"ฉันต้องการข้าวผัด 2 จาน"},
+ {food:3,qty:4,cn:"我要四个包子。",py:"Wǒ yào sì ge bāozi.",th:"ฉันต้องการซาลาเปา 4 ลูก"},
+ {food:4,qty:3,cn:"我要三份鸡肉饭。",py:"Wǒ yào sān fèn jīròu fàn.",th:"ฉันต้องการข้าวไก่ 3 จาน"}
+];
+
+let current=0;
+let selected=-1;
+let qty=1;
+let answered=false;
+let score=0;
+
+function showOrder(){
+ const o=orders[current];
+ document.getElementById("round").textContent=current+1;
+ document.getElementById("cn").textContent=o.cn;
+ document.getElementById("py").textContent=o.py;
+ document.getElementById("th").textContent=o.th;
+ document.getElementById("qty").textContent=qty;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").style.display="none";
+ document.querySelector(".main").style.display="block";
+ document.querySelector(".main").disabled=false;
+ answered=false;
+ selected=-1;
+ qty=1;
+ document.getElementById("qty").textContent=qty;
+
+ const area=document.getElementById("foods");
+ area.innerHTML="";
+ menu.forEach((food,i)=>{
+  const btn=document.createElement("button");
+  btn.innerHTML="<span>"+food.emoji+"</span>"+food.th;
+  btn.onclick=()=>{
+   if(answered)return;
+   selected=i;
+   document.querySelectorAll(".food button").forEach(b=>b.classList.remove("selected"));
+   btn.classList.add("selected");
+  };
+  area.appendChild(btn);
+ });
+}
+
+function changeQty(n){
+ if(answered)return;
+ qty=Math.max(1,Math.min(10,qty+n));
+ document.getElementById("qty").textContent=qty;
+}
+
+function checkOrder(){
+ if(answered)return;
+ if(selected===-1){
+  document.getElementById("feedback").textContent="กรุณาเลือกอาหารก่อนนะ";
+  return;
+ }
+ answered=true;
+ const o=orders[current];
+ const correct=selected===o.food && qty===o.qty;
+
+ if(correct){
+  score++;
+  document.getElementById("feedback").textContent="ถูกต้อง! รับออเดอร์สำเร็จ 🎉";
+  document.getElementById("feedback").style.color="#299447";
+ }else{
+  document.getElementById("feedback").textContent="ยังไม่ถูกนะ ลองสังเกตคำสั่งอีกครั้ง!";
+  document.getElementById("feedback").style.color="#d9534f";
+ }
+ document.querySelector(".main").style.display="none";
+ document.getElementById("next").style.display="block";
+}
+
+function nextOrder(){
+ current++;
+ if(current<orders.length){
+  showOrder();
+ }else{
+  document.querySelector(".container").innerHTML=`
+   <div class="card" style="text-align:center">
+    <div style="font-size:65px">🎉</div>
+    <h2>หมดรอบลูกค้าแล้ว!</h2>
+    <h3>คะแนน ${score} / ${orders.length}</h3>
+    <p>ขอบคุณที่ช่วยดูแลร้านอาหารของเรา</p>
+    <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
+    <a class="back" href="levels.html">กลับหน้าเลือกระดับ</a>
+   </div>`;
+ }
+}
+
+showOrder();
+</script>
+
+</body>
+</html>
