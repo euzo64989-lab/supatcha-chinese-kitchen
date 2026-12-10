@@ -46,6 +46,14 @@ header{
   text-align:center;
   color:#98766b;
 }
+.translation{
+  text-align:center;
+  color:#299447;
+  font-size:15px;
+  font-weight:bold;
+  margin-top:12px;
+  line-height:1.5;
+}
 .food{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -126,6 +134,7 @@ header{
   <h3>💬 ออเดอร์จากลูกค้า</h3>
   <div class="chinese" id="cn"></div>
   <div class="pinyin" id="py"></div>
+  <div class="translation" id="th"></div>
 </div>
 
 <div class="card">
@@ -149,6 +158,7 @@ header{
 </div>
 
 <script>
+
 const menu=[
  {cn:"牛肉面",py:"Niúròu miàn",emoji:"🍜"},
  {cn:"饺子",py:"Jiǎozi",emoji:"🥟"},
@@ -158,11 +168,36 @@ const menu=[
 ];
 
 const orders=[
- {food:0,qty:2,cn:"我要两碗牛肉面。",py:"Wǒ yào liǎng wǎn niúròu miàn."},
- {food:1,qty:3,cn:"我要三个饺子。",py:"Wǒ yào sān ge jiǎozi."},
- {food:2,qty:2,cn:"我要两份炒饭。",py:"Wǒ yào liǎng fèn chǎofàn."},
- {food:3,qty:4,cn:"我要四个包子。",py:"Wǒ yào sì ge bāozi."},
- {food:4,qty:3,cn:"我要三份鸡肉饭。",py:"Wǒ yào sān fèn jīròu fàn."}
+ {
+  food:0,qty:2,
+  cn:"我要两碗牛肉面。",
+  py:"Wǒ yào liǎng wǎn niúròu miàn.",
+  th:"แปล: ฉันต้องการบะหมี่เนื้อ 2 ชาม"
+ },
+ {
+  food:1,qty:3,
+  cn:"我要三个饺子。",
+  py:"Wǒ yào sān ge jiǎozi.",
+  th:"แปล: ฉันต้องการเกี๊ยว 3 ชิ้น"
+ },
+ {
+  food:2,qty:2,
+  cn:"我要两份炒饭。",
+  py:"Wǒ yào liǎng fèn chǎofàn.",
+  th:"แปล: ฉันต้องการข้าวผัด 2 จาน"
+ },
+ {
+  food:3,qty:4,
+  cn:"我要四个包子。",
+  py:"Wǒ yào sì ge bāozi.",
+  th:"แปล: ฉันต้องการซาลาเปา 4 ลูก"
+ },
+ {
+  food:4,qty:3,
+  cn:"我要三份鸡肉饭。",
+  py:"Wǒ yào sān fèn jīròu fàn.",
+  th:"แปล: ฉันต้องการข้าวไก่ 3 จาน"
+ }
 ];
 
 let current=0;
@@ -177,6 +212,7 @@ function showOrder(){
  document.getElementById("round").textContent=current+1;
  document.getElementById("cn").textContent=o.cn;
  document.getElementById("py").textContent=o.py;
+ document.getElementById("th").textContent=o.th;
  document.getElementById("qty").textContent=1;
  document.getElementById("feedback").textContent="";
  document.getElementById("next").style.display="none";
@@ -298,11 +334,12 @@ function nextOrder(){
     <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
     <a class="back" href="levels.html">กลับหน้าเลือกระดับ</a>
    </div>`;
-}
+ }
 
 }
 
 showOrder();
+
 </script>
 
 </body>
