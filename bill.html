@@ -7,52 +7,22 @@
 <title>ด่าน 4 - เช็คบิลและทอนเงิน</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px;
- font-family:Arial,sans-serif;
- background:#fff3e5;color:#633c32;
-}
+body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#fff3e5;color:#633c32}
 .container{max-width:480px;margin:auto}
 h1{text-align:center;color:#b83d35}
-.card{
- background:white;padding:20px;
- border-radius:18px;margin:15px 0;
- box-shadow:0 4px 12px #0001;
-}
-.order{
- background:#fff3e5;padding:15px;
- border-radius:14px;line-height:1.9;
-}
-.item{
- display:flex;justify-content:space-between;
- padding:8px 0;border-bottom:1px solid #eee;
-}
-.total{
- font-size:21px;font-weight:bold;
- color:#b83d35;text-align:right;margin-top:15px;
-}
-.money{
- display:grid;grid-template-columns:1fr 1fr;gap:10px;
-}
-.money button{
- padding:14px;border:2px solid #f0d9c6;
- background:#fffaf5;border-radius:12px;
- font-size:17px;color:#633c32;
-}
-.money button.selected{
- background:#ffe0cf;border-color:#b83d35;
-}
-.main{
- width:100%;padding:15px;margin-top:15px;
- background:#b83d35;color:white;border:0;
- border-radius:12px;font-size:17px;
-}
+.card{background:white;padding:20px;border-radius:18px;margin:15px 0;box-shadow:0 4px 12px #0001}
+.order{background:#fff3e5;padding:15px;border-radius:14px;line-height:1.9}
+.item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+.total{font-size:21px;font-weight:bold;color:#b83d35;text-align:right;margin-top:15px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.money button{padding:14px;border:2px solid #f0d9c6;background:#fffaf5;border-radius:12px;font-size:17px;color:#633c32}
+.money button.selected{background:#ffe0cf;border-color:#b83d35}
+.main{width:100%;padding:15px;margin-top:15px;background:#b83d35;color:white;border:0;border-radius:12px;font-size:17px}
 .feedback{text-align:center;font-weight:bold;margin:15px}
 #next{display:none}
 </style>
 </head>
 <body>
-
 <div class="container">
 <h1>🧾 ด่าน 4 เช็คบิลและทอนเงิน</h1>
 
@@ -65,15 +35,16 @@ h1{text-align:center;color:#b83d35}
    总价 / Zǒngjià<br>
    รวมทั้งหมด: <span id="total"></span> 元
   </div>
+  <p>💵 ลูกค้าจ่าย: <b id="paid"></b> 元</p>
  </div>
 </div>
 
 <div class="card">
- <h3>💰 ลูกค้าจ่ายเงิน</h3>
- <p>请选择付款金额 / เลือกจำนวนเงินที่ลูกค้าจ่าย</p>
+ <h3>💰 คำนวณเงินทอน</h3>
+ <p>请选择找零金额 / เลือกจำนวนเงินทอนที่ถูกต้อง</p>
  <div class="money" id="money"></div>
  <div class="feedback" id="feedback"></div>
- <button class="main" id="confirm" onclick="checkBill()">ยืนยันการทอนเงิน</button>
+ <button class="main" id="confirm" onclick="checkBill()">ยืนยันคำตอบ</button>
  <button class="main" id="next" onclick="nextOrder()">ลูกค้าคนต่อไป ➜</button>
 </div>
 
@@ -86,11 +57,11 @@ h1{text-align:center;color:#b83d35}
 
 <script>
 const menu=[
- {cn:"牛肉面",py:"Niúròu miàn",th:"บะหมี่เนื้อวัว",price:60},
- {cn:"饺子",py:"Jiǎozi",th:"เกี๊ยว",price:40},
- {cn:"炒饭",py:"Chǎofàn",th:"ข้าวผัด",price:50},
- {cn:"包子",py:"Bāozi",th:"ซาลาเปา",price:20},
- {cn:"鸡肉饭",py:"Jīròu fàn",th:"ข้าวไก่",price:55}
+ {cn:"牛肉面",py:"Niúròu miàn",price:60},
+ {cn:"饺子",py:"Jiǎozi",price:40},
+ {cn:"炒饭",py:"Chǎofàn",price:50},
+ {cn:"包子",py:"Bāozi",price:20},
+ {cn:"鸡肉饭",py:"Jīròu fàn",price:55}
 ];
 
 const orders=[
@@ -118,6 +89,7 @@ function showOrder(){
  document.getElementById("feedback").textContent="";
  document.getElementById("confirm").style.display="block";
  document.getElementById("next").style.display="none";
+ document.getElementById("paid").textContent=order.pay;
 
  let html="";
  order.items.forEach((qty,i)=>{
@@ -128,8 +100,8 @@ function showOrder(){
     <div class="item">
      <div>
       <b>${menu[i].cn}</b><br>
-      <small>${menu[i].py}</small>
-      <br><small>${qty} × ${menu[i].price} 元</small>
+      <small>${menu[i].py}</small><br>
+      <small>${qty} × ${menu[i].price} 元</small>
      </div>
      <b>${price} 元</b>
     </div>`;
@@ -139,10 +111,13 @@ function showOrder(){
  document.getElementById("items").innerHTML=html;
  document.getElementById("total").textContent=total;
 
- const choices=[100,150,200,250,300,400,500];
+ const correctChange=order.pay-total;
+ const choices=[20,40,45,50,60,70,80,100,115,120,150];
+ const options=[...new Set([...choices,correctChange])];
+
  document.getElementById("money").innerHTML="";
 
- choices.filter(n=>n>=total).forEach(n=>{
+ options.sort((a,b)=>a-b).forEach(n=>{
   const btn=document.createElement("button");
   btn.textContent=n+" 元";
   btn.onclick=()=>{
@@ -160,20 +135,21 @@ function checkBill(){
  if(answered)return;
 
  if(selectedPay===0){
-  document.getElementById("feedback").textContent="กรุณาเลือกจำนวนเงินก่อนนะ!";
+  document.getElementById("feedback").textContent="กรุณาเลือกจำนวนเงินทอนก่อนนะ!";
   return;
  }
 
  answered=true;
- change=selectedPay-total;
+ change=orders[current].pay-total;
 
- if(change===orders[current].pay-total){
+ if(selectedPay===change){
   score++;
   document.getElementById("feedback").textContent=
    "🎉 ถูกต้อง! เงินทอน "+change+" 元";
   document.getElementById("feedback").style.color="green";
  }else{
-  document.getElementById("feedback").textContent="❌ ยังไม่ถูกต้อง!";
+  document.getElementById("feedback").textContent=
+   "❌ ยังไม่ถูกต้อง! เงินทอนที่ถูกคือ "+change+" 元";
   document.getElementById("feedback").style.color="red";
  }
 
@@ -192,9 +168,7 @@ function nextOrder(){
    let passed=[];
    try{
     passed=JSON.parse(localStorage.getItem("supatchaPassed")||"[]");
-   }catch(e){
-    passed=[];
-   }
+   }catch(e){passed=[]}
    if(!Array.isArray(passed))passed=[];
    if(!passed.includes(4))passed.push(4);
    localStorage.setItem("supatchaPassed",JSON.stringify(passed));
@@ -204,11 +178,11 @@ function nextOrder(){
    <div class="card" style="text-align:center">
     <div style="font-size:65px">🏆</div>
     <h2>จบด่าน 4 แล้ว!</h2>
-    <h3>คะแนน ${score} / ${orders.length}</h3>
+    <h3>คะแนน ${score} / 5</h3>
     ${
-     score===orders.length
+     score===5
      ? "<p style='color:green'>🎉 ผ่านด่าน 4 แล้ว!</p><p>🔓 ปลดล็อกด่าน 5 เรียบร้อย!</p>"
-     : "<p>ต้องได้คะแนนเต็ม 5/5 ลองเล่นอีกครั้งนะ!</p>"
+     : "<p>ต้องได้คะแนนเต็ม 5/5 จึงจะปลดล็อกด่าน 5 ลองอีกครั้งนะ!</p>"
     }
     <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
     <button class="main" onclick="location.href='levels.html'">กลับหน้าด่าน</button>
