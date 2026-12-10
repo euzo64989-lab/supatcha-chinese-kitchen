@@ -203,7 +203,9 @@ function showOrder(){
  area.innerHTML="";
  menu.forEach((food,i)=>{
   const btn=document.createElement("button");
-  btn.innerHTML="<span>"+food.emoji+"</span>"+food.th;
+  btn.innerHTML =
+  "<span>"+food.emoji+"</span>"+
+  "<strong>"+food.cn+"</strong>";
   btn.onclick=()=>{
    if(answered)return;
    selected=i;
