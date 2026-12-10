@@ -244,22 +244,44 @@ function checkOrder(){
  document.getElementById("next").style.display="block";
 }
 
+
 function nextOrder(){
  current++;
+
  if(current<orders.length){
   showOrder();
  }else{
+  if(score===orders.length){
+   let passed=JSON.parse(
+    localStorage.getItem("supatchaPassed")||"[]"
+   );
+
+   if(!passed.includes(1)){
+    passed.push(1);
+   }
+
+   localStorage.setItem(
+    "supatchaPassed",
+    JSON.stringify(passed)
+   );
+  }
+
   document.querySelector(".container").innerHTML=`
    <div class="card" style="text-align:center">
     <div style="font-size:65px">🎉</div>
     <h2>หมดรอบลูกค้าแล้ว!</h2>
     <h3>คะแนน ${score} / ${orders.length}</h3>
-    <p>ขอบคุณที่ช่วยดูแลร้านอาหารของเรา</p>
+    ${
+     score===orders.length
+     ? "<p style='color:green'>🏆 ยินดีด้วย! คุณผ่านด่าน 1 แล้ว</p><p>🔓 ปลดล็อกด่าน 2 เรียบร้อย!</p>"
+     : "<p>ยังไม่ผ่านด่านนี้ ต้องได้คะแนนเต็ม 5/5 ลองเล่นอีกครั้งนะ!</p>"
+    }
     <button class="main" onclick="location.reload()">เล่นอีกครั้ง</button>
     <a class="back" href="levels.html">กลับหน้าเลือกระดับ</a>
    </div>`;
  }
 }
+
 
 showOrder();
 </script>
